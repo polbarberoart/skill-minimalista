@@ -36,8 +36,25 @@ En Antigravity, comprueba en el panel *Customizations* que la skill aparece.
 
 ## Uso
 
-Se carga sola al diseñar, implementar o revisar. También se puede pedir
-directamente: "revisa este diff con la skill minimalista".
+Puede cargarse sola por su descripción, pero eso no es fiable. Lo fiable es que
+el flujo del proyecto la pida en cada paso. Para integrarla en un proyecto, pega
+esto a tu agente:
+
+```
+Lee la skill "minimalista" y el CLAUDE.md o AGENTS.md de este proyecto.
+Integra la skill en el flujo de trabajo que ya describe el fichero, en el paso
+que corresponda a cada momento (no como sección suelta al final):
+- al diseñar o planificar, antes de aprobar el plan: modo diseño;
+- al implementar, antes de añadir algo que la tarea no pide: modo implementar;
+- antes de abrir un PR o dar el trabajo por terminado: modo revisión, con su
+  tabla de hallazgos en la descripción.
+Si el proyecto no describe un flujo, añade una sección "Minimalismo" con esos
+tres puntos. Añade también como regla del proyecto: "un caso límite lleva código
+o test solo si nombra una consecuencia concreta". Enséñame el diff antes de
+guardarlo.
+```
+
+También se puede pedir directamente: "revisa este diff con la skill minimalista".
 
 ## Licencia
 
