@@ -14,7 +14,7 @@ herramienta; un `git pull` la actualiza en todas.
 Windows (unión de directorios, sin permisos de administrador):
 
 ```
-git clone https://github.com/<usuario>/skill-minimalista.git C:\Repos\skill-minimalista
+git clone https://github.com/polbarbero/skill-minimalista.git C:\Repos\skill-minimalista
 mklink /J "%USERPROFILE%\.claude\skills\minimalista" C:\Repos\skill-minimalista\minimalista
 mklink /J "%USERPROFILE%\.gemini\config\skills\minimalista" C:\Repos\skill-minimalista\minimalista
 ```
@@ -22,7 +22,7 @@ mklink /J "%USERPROFILE%\.gemini\config\skills\minimalista" C:\Repos\skill-minim
 macOS / Linux:
 
 ```
-git clone https://github.com/<usuario>/skill-minimalista.git ~/src/skill-minimalista
+git clone https://github.com/polbarbero/skill-minimalista.git ~/src/skill-minimalista
 ln -s ~/src/skill-minimalista/minimalista ~/.claude/skills/minimalista
 ln -s ~/src/skill-minimalista/minimalista ~/.gemini/config/skills/minimalista
 ```
