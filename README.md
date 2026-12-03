@@ -45,9 +45,10 @@ Lee la skill "minimalista" y el CLAUDE.md o AGENTS.md de este proyecto.
 Integra la skill en el flujo de trabajo que ya describe el fichero, en el paso
 que corresponda a cada momento (no como sección suelta al final):
 - al diseñar o planificar, antes de aprobar el plan: modo diseño;
-- al implementar, antes de añadir algo que la tarea no pide: modo implementar;
+- al implementar, si aparece un caso no previsto que exige maquinaria propia o
+  multiplica la tarea: modo implementar;
 - antes de abrir un PR o dar el trabajo por terminado: modo revisión, con su
-  tabla de hallazgos en la descripción.
+  tabla de hallazgos en la descripción si hubo recortes o descartes.
 Si el proyecto no describe un flujo, añade una sección "Minimalismo" con esos
 tres puntos. Añade también como regla del proyecto: "un caso límite lleva código
 o test solo si nombra una consecuencia concreta". Enséñame el diff antes de
