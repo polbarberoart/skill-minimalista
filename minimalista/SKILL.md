@@ -1,6 +1,6 @@
 ---
 name: minimalista
-description: Úsala al diseñar, planificar, implementar o revisar código o arquitectura, sobre todo escrito por agentes, cuando una propuesta añade capas, opciones, abstracciones, casos límite o tests "por si acaso", cuando se justifica complejidad razonando sobre detalles internos sin demostrarlo, o cuando el código funciona pero cuesta entenderlo y mantenerlo. Sobreingeniería, overengineering, YAGNI, gold-plating, scope creep.
+description: Úsala al diseñar, planificar, implementar o revisar código o arquitectura, sobre todo escrito por agentes, cuando una propuesta añade capas, opciones, abstracciones, casos límite o tests "por si acaso", cuando se justifica complejidad razonando sobre detalles internos sin demostrarlo, o cuando el código funciona pero cuesta entenderlo y mantenerlo. También antes de proponer quitar o simplificar algo que ya existe: un recorte se demuestra igual que una pieza nueva. Sobreingeniería, overengineering, YAGNI, gold-plating, scope creep, recortes.
 ---
 
 # Minimalista
@@ -17,6 +17,11 @@ Un agente tiende a escribir código "maduro" desde el primer día: todos los cas
 todas las capas, todos los tests. Cada pieza se defiende sola; el conjunto no cabe
 en la cabeza de quien lo mantiene, y se salta la evolución natural en la que cada
 ampliación llega con su motivo.
+
+**Recortar también es un cambio, y se demuestra igual que añadir.** Un recorte
+equivocado es peor que un exceso: lo que sobra se ve en el diff; lo que falta, solo
+cuando falla. Esta skill se aplica a mis propios recortes con el mismo rigor que a
+las piezas de otros.
 
 ## Las cinco preguntas
 
@@ -42,6 +47,28 @@ personales o dinero, se construye, y bien: la solución estándar, con su test.
 Mínimo no es atajo: validar lo que llega de fuera y tratar los errores reales es
 parte de lo mínimo correcto.
 
+Lo que ya se decidió con su motivo escrito (un design aprobado, una decisión
+anotada) no se reabre sin una evidencia nueva que quien lo decidió no tuviera.
+
+## Antes de proponer un recorte
+
+Una pieza que ya existe tiene un motivo, aunque no se vea. Para escribir
+"recortar" hay que haber hecho las cuatro cosas; si falta alguna, la propuesta es
+"probar", nunca "recortar":
+
+1. **Por qué existe.** Busca su motivo antes de quitarla: design, decisiones
+   anotadas, el commit que la trajo (`git log -S`), sus comentarios, las notas o
+   memorias del proyecto. Si tiene un motivo escrito, el recorte lo rebate; no lo
+   ignora.
+2. **Todos los escenarios.** No solo producción: desarrollo local, tests,
+   despliegue, operación y lo que solo se comprueba a mano. Nombra qué pasa en
+   cada uno sin la pieza.
+3. **Comprobado, no supuesto.** "No se usa", "no se carga", "nadie la llama" se
+   comprueban con una herramienta. No ver una señal no prueba nada si la forma de
+   mirar podía no verla.
+4. **El tamaño no es evidencia.** "Es grande" o "son muchas líneas" no justifica
+   un recorte: nombra la pieza concreta, lo que cuesta y lo que evita.
+
 ## Cómo aplicarla
 
 - **Al diseñar o planificar**: pasa las preguntas por cada pieza antes de escribir
@@ -55,9 +82,13 @@ parte de lo mínimo correcto.
   de recortes: `mantener` es un resultado válido; si no hay nada que recortar ni
   descartar, dilo sin rellenar la tabla):
 
-  | Pieza | Qué evita | Evidencia | Propuesta |
-  |---|---|---|---|
-  | … | consecuencia nombrada o "ninguna" | demostrada / supuesta | mantener / recortar / probar |
+  | Pieza | Por qué existe | Qué evita | Evidencia | Propuesta |
+  |---|---|---|---|---|
+  | … | motivo encontrado o "no consta" | consecuencia nombrada o "ninguna" | demostrada / supuesta | mantener / recortar / probar |
+
+  "Recortar" solo con evidencia demostrada y los cuatro pasos de "Antes de
+  proponer un recorte" hechos; con evidencia supuesta, la propuesta es "probar",
+  y se presenta como pendiente de comprobar, no como recomendación.
 
 ## Señales de alarma
 
@@ -69,6 +100,13 @@ parte de lo mínimo correcto.
 - Opciones o configuración con un único valor en uso; interfaces con una sola
   implementación (fuera de los dobles de test).
 - La tarea ya es varias veces lo previsto.
+
+Y al recortar:
+
+- "Es mucho código" o "son muchas líneas" como argumento.
+- "No lo veo usarse" sin haber comprobado cómo se activa.
+- Quitar algo decidido en un design sin haber leído por qué se decidió.
+- Una tabla de revisión con "recortar" junto a "supuesta".
 
 ## Ejemplos
 
@@ -87,3 +125,15 @@ de cuerpo que ningún test ejercita: al quitarlo, todos los tests pasan.
 Pregunta 2: sin límite, una petición maliciosa o errónea agota la memoria (caída
 del proceso).
 Decisión: mantener el límite y añadir el test que lo demuestra.
+
+**Recorte que no aguantó.** En una revisión se propone servir los estáticos bajo el
+commit (`/static/<commit>/app.css`) en vez de un hash por fichero, "misma garantía,
+menos código". Paso 2 de "Antes de proponer un recorte", el escenario de desarrollo
+local: el commit no cambia mientras se edita, y con caché inmutable el navegador
+sirve el CSS viejo durante un año. Paso 1: el design ya había valorado la
+alternativa. Arreglarlo exige un caso especial para desarrollo, y la simplificación
+desaparece. Decisión: se mantiene.
+
+**Otro.** "Estas skills no se cargan", porque no aparecían en la lista. Paso 3: se
+cargan solo al leer un fichero que coincide con su `paths`, y los ficheros se habían
+leído de una forma que no lo activa. La ausencia de la señal venía de cómo se miró.
