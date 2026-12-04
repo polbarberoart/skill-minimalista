@@ -32,9 +32,12 @@ Para cada pieza (módulo, capa, opción, caso límite, test, dependencia, coment
    salto de permisos, caída, dato corrupto, trabajo o dinero perdido, un fallo que
    el usuario verá en la práctica. Si no se puede nombrar, fuera.
 3. **Premisa.** ¿Está demostrada o solo razonada? Intenta tumbarla: quita la pieza
-   y ejecuta los tests o reproduce el caso. Si nada falla, o la pieza sobra o falta
-   el test que la demuestra; decide cuál, no lo dejes en el aire.
-4. **Mantenedor.** ¿Lo entendería quien lo mantiene en una sola lectura?
+   y ejecuta los tests o reproduce el caso. Que pasen los tests solo prueba que
+   sobra si existe un test que ejercite el fallo de la pregunta 2. En concurrencia,
+   tiempos límite, fugas, errores de E/S o seguridad, si la consecuencia es real y
+   no hay test, la salida por defecto es **probar**, no recortar.
+4. **Mantenedor.** ¿La indirección o complejidad que añade compensa el problema que
+   evita?
 5. **Lo estándar.** ¿Lo da ya el lenguaje, su biblioteca estándar o la plataforma?
 
 ## Lo que no se recorta
@@ -75,7 +78,9 @@ Una pieza que ya existe tiene un motivo, aunque no se vea. Para escribir
   Si cubrir un caso exige maquinaria propia (envoltorios, herramientas, tests que
   dependen de detalles internos de una biblioteca) o multiplica el tamaño de la
   tarea, para y pregunta a la persona.
-- **Al revisar** (un diff, un design, un módulo), una fila por hallazgo:
+- **Al revisar** (un diff, un design, un módulo), una fila por hallazgo (sin cuota
+  de recortes: `mantener` es un resultado válido; si no hay nada que recortar ni
+  descartar, dilo sin rellenar la tabla):
 
   | Pieza | Por qué existe | Qué evita | Evidencia | Propuesta |
   |---|---|---|---|---|
@@ -105,23 +110,30 @@ Y al recortar:
 
 ## Ejemplos
 
-Propuesta: reordenar dos middleware HTTP porque el lector que limita el cuerpo
-avisa al servidor mediante una interfaz no exportada, un envoltorio la esconde y,
-"sin el aviso, el servidor no cierra la conexión". Razonado leyendo el código
-fuente; sonaba sólido.
+**Recortar.** Propuesta: reordenar dos middleware HTTP porque el lector que limita
+el cuerpo avisa al servidor mediante una interfaz no exportada, un envoltorio la
+esconde y, "sin el aviso, el servidor no cierra la conexión". Razonado leyendo el
+código fuente; sonaba sólido.
 
 Pregunta 3: se aplica el orden antiguo y se ejecutan los tests. Todos pasan.
 Leyendo más, el servidor ya cierra por su cuenta cuando quedan ≥256 KiB sin leer;
 con menos, los descarta. Consecuencia real: descartar como mucho 256 KiB.
 Decisión: orden original, sin código, sin comentario y sin test nuevos.
 
-Recorte que no aguantó: en una revisión se propone servir los estáticos bajo el
-commit (`/static/<commit>/app.css`) en vez de un hash por fichero, "misma garantía,
-menos código". Paso 2, el escenario de desarrollo local: el commit no cambia
-mientras se edita, y con caché inmutable el navegador sirve el CSS viejo durante un
-año. Paso 1: el design ya había valorado la alternativa. Arreglarlo exige un caso
-especial para desarrollo, y la simplificación desaparece. Decisión: se mantiene.
+**Mantener y probar.** Al revisar un servidor HTTP se duda de un límite de tamaño
+de cuerpo que ningún test ejercita: al quitarlo, todos los tests pasan.
+Pregunta 2: sin límite, una petición maliciosa o errónea agota la memoria (caída
+del proceso).
+Decisión: mantener el límite y añadir el test que lo demuestra.
 
-Otro: "estas skills no se cargan", porque no aparecían en la lista. Paso 3: se
+**Recorte que no aguantó.** En una revisión se propone servir los estáticos bajo el
+commit (`/static/<commit>/app.css`) en vez de un hash por fichero, "misma garantía,
+menos código". Paso 2 de "Antes de proponer un recorte", el escenario de desarrollo
+local: el commit no cambia mientras se edita, y con caché inmutable el navegador
+sirve el CSS viejo durante un año. Paso 1: el design ya había valorado la
+alternativa. Arreglarlo exige un caso especial para desarrollo, y la simplificación
+desaparece. Decisión: se mantiene.
+
+**Otro.** "Estas skills no se cargan", porque no aparecían en la lista. Paso 3: se
 cargan solo al leer un fichero que coincide con su `paths`, y los ficheros se habían
 leído de una forma que no lo activa. La ausencia de la señal venía de cómo se miró.
